@@ -4,6 +4,8 @@
   = "◦"
   = t("updated_at")
   %strong= object.updated_at.to_date
-  = "◦"
-  = t("user.role.editor")
-  %strong= object.user.player.initials
+  -# The editor's user may have been deleted
+  - if (editor = object.user&.player)
+    = "◦"
+    = t("user.role.editor")
+    %strong= editor.initials
