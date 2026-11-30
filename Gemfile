@@ -20,7 +20,7 @@ gem "haml-rails"
 gem "jbuilder"
 gem "sass-rails"
 #gem "uglifier", ">= 1.3.0"
-gem "terser", "~> 1.2.8"
+gem "terser", "~> 1.2.9"
 gem "jquery-rails"
 gem "turbo-rails", "~> 2.0" # Hotwire Turbo (opt-in; Drive disabled in hotwire.js)
 gem "stimulus-rails", "~> 1.3" # Hotwire Stimulus
@@ -77,6 +77,6 @@ end
 
 # Avoiding CVE problems - these are found with `bundle audit`
 gem "nokogiri", ">= 1.18.9"
-gem "rack", "~> 3.2.8"
+gem "rack", "~> 3.2.9"
 gem "rexml", ">= 3.3.9"
 gem "thor", ">= 1.4.0"
