@@ -95,10 +95,10 @@ describe Article do
       expect(article.text).to_not include("onclick")
     end
 
-    it "keeps text alignment from the editor, but not unsafe styles" do
-      html = %q{<p style="text-align: center;">A</p><p style="text-align: right; background: url(javascript:alert(1))">B</p>}
+    it "keeps the editor's alignment classes, but not other classes or inline styles" do
+      html = %q{<p class="text-center">A</p><p class="text-right hidden" style="color: red">B</p><p class="navbar-fixed-top">C</p>}
       article = create(:article, markdown: false, text: html)
-      expect(article.text).to eq(%q{<p style="text-align:center;">A</p><p style="text-align:right;">B</p>})
+      expect(article.text).to eq(%q{<p class="text-center">A</p><p class="text-right">B</p><p>C</p>})
     end
 
     it "leaves markdown-source text untouched" do

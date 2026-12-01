@@ -27,4 +27,21 @@ describe WysiwygEditable do
       end
     end
   end
+
+  describe "#html" do
+    it "gives editor tables Bootstrap's styles and a wrapper that scrolls on phones, but leaves boards alone" do
+      text = %q{<p>Results</p><table><tbody><tr><td data-row="r1">A</td></tr></tbody></table><p>[FEN:8/8/8/8/8/8/8/K6k w - - 0 1]</p>}
+      html = create(:article, markdown: false, text: text).html
+
+      expect(html).to include(%q{<div class="table-responsive"><table class="table table-bordered"><tbody><tr><td data-row="r1">A</td>})
+      expect(html).to include(%q{<table class="board})
+      expect(html.scan("table-responsive").size).to eq 1
+    end
+
+    it "leaves Markdown tables as they were" do
+      html = create(:article, markdown: true, text: "| A |\n|---|\n| 1 |").html
+      expect(html).to include("<table>")
+      expect(html).to_not include("table-responsive")
+    end
+  end
 end
