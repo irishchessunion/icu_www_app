@@ -332,11 +332,14 @@ describe Article do
       article = Article.find_by!(title: "Table Article")
       expect(article.text).to start_with("<p>Results</p><table>")
       expect(article.text.scan("<tr>").size).to eq 5
-      expect(article.text).to match(%r{<td data-row="[^"]+" style="text-align:right;">Round 1</td>})
+      expect(article.text).to match(%r{<td data-row="[^"]+" class="text-right">Round 1</td>})
 
       visit edit_admin_article_path(article)
       expect(page).to have_css(".ql-editor table tr", count: 5, wait: 5)
-      expect(page).to have_css(".ql-editor td[style*='right']", text: "Round 1")
+      expect(page).to have_css(".ql-editor td.text-right", text: "Round 1")
+
+      visit article_path(article)
+      expect(page).to have_css("#article .table-responsive > table.table.table-bordered td.text-right", text: "Round 1")
     end
 
     it "centres a line from the align menu, and edits it again" do
@@ -353,10 +356,10 @@ describe Article do
       click_button save
       expect(page).to have_css(success, text: created)
       article = Article.find_by!(title: "Aligned Article")
-      expect(article.text).to eq(%q{<p style="text-align:center;">Results</p>})
+      expect(article.text).to eq(%q{<p class="text-center">Results</p>})
 
       visit edit_admin_article_path(article)
-      expect(page).to have_css(".ql-editor p[style*='center']", text: "Results", wait: 5)
+      expect(page).to have_css(".ql-editor p.text-center", text: "Results", wait: 5)
     end
 
     it "creates an article with quick-links inserted via the pickers" do

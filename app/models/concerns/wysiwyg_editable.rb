@@ -72,6 +72,6 @@ module WysiwygEditable
   # #html (above) uses this directly; models with more than one rendering of
   # the same field (e.g. News#html2) can reuse it too.
   def render_wysiwyg_content(expanded)
-    markdown? ? to_html(expanded, filter_html: wysiwyg_filter_html) : expanded.html_safe
+    markdown? ? to_html(expanded, filter_html: wysiwyg_filter_html) : bootstrap_tables(expanded).html_safe
   end
 end

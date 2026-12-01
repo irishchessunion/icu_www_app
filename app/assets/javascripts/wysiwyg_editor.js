@@ -52,8 +52,19 @@ $(function() {
 
   Quill.register(UnorderedList);
   Quill.register(ListItemWithUnorderedList, true);
-  // Align with an inline style rather than Quill's ql-align-* classes, so it shows on public pages without Quill's CSS
-  Quill.register(Quill.import("attributors/style/align"), true);
+  // Align with Bootstrap's text-center/right/justify classes rather than Quill's ql-align-* ones, so it shows on public pages
+  var Parchment = Quill.import("parchment");
+  var alignClass = new Parchment.ClassAttributor("align", "text", {
+    scope: Parchment.Scope.BLOCK,
+    whitelist: ["right", "center", "justify"]
+  });
+  Quill.register(alignClass, true);
+  // Quill can't read these classes back from saved HTML by itself, as its "text" blot has the same name as the attributor's key
+  var Delta = Quill.import("delta");
+  function matchAlignClass(node, delta) {
+    var align = alignClass.value(node);
+    return align ? delta.compose(new Delta().retain(delta.length(), { align: align })) : delta;
+  }
 
   var container = document.createElement("div");
   container.id = "wysiwyg_editor_mount";
@@ -77,6 +88,7 @@ $(function() {
     theme: "snow",
     modules: {
       table: true,
+      clipboard: { matchers: [[Node.ELEMENT_NODE, matchAlignClass]] },
       toolbar: {
         container: [
           [{ header: [2, 3, false] }],
