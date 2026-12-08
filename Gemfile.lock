@@ -219,7 +219,7 @@ GEM
       net-imap
       net-pop
       net-smtp
-    mailgun-ruby (1.4.6)
+    mailgun-ruby (1.4.7)
       faraday (~> 2.1)
       faraday-multipart (< 2)
       mini_mime
@@ -287,7 +287,7 @@ GEM
     prism (2.1.0-x86_64-linux-gnu)
     prism (2.1.0-x86_64-linux-musl)
     public_suffix (7.1.0)
-    puma (8.1.3)
+    puma (8.1.4)
       nio4r (~> 2.0)
     racc (1.8.1)
     rack (3.2.9)
