@@ -27,8 +27,18 @@
                   = item.description
                   - if item.is_a?(Item::Entry) && (event = item.fee&.event)
                     %br
-                    %small= link_to "#{event.name} (#{event.id})", event
-                %td= item.player_name
+                    %small
+                      = link_to event.name, event
+                      = surround "(", ")" do
+                        = link_to "#{event.id}↗", admin_items_path(event_id: event.id)
+                %td
+                  - if (player = item.player)
+                    = player.name
+                    %small
+                      = surround "(", ")" do
+                        = link_to "#{player.id}↗", admin_items_path(player_id: player.id)
+                  - else
+                    = item.player_name
                 %td.text-right= euros(item.cost)
                 %td= t("shop.payment.status.#{item.status}")
                 %td= t("shop.payment.method.#{item.payment_method}") if item.payment_method
