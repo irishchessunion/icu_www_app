@@ -42,6 +42,9 @@ class Admin::EventsController < ApplicationController
     @event.markdown = false
     if @event.update(event_params)
       @event.journal(:update, current_user, request.remote_ip)
+      if @event.saved_change_to_start_date? || @event.saved_change_to_end_date?
+        @event.fee_entries.each { |fee| fee.journal(:update, current_user, request.remote_ip) }
+      end
       redirect_to admin_event_path(@event), notice: "Event was successfully updated"
     else
       flash_first_error(@event, base_only: true)

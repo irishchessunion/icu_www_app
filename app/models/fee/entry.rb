@@ -51,6 +51,9 @@ class Fee::Entry < Fee
 
   def self.init_default_attributes(fee)
     if fee.event_id && (event = fee.event)
+      if fee.persisted? && fee.start_date != event.start_date && fee.sale_end && fee.sale_end > event.start_date
+        fee.sale_end = event.start_date.yesterday
+      end
       fee.start_date = event.start_date
       fee.end_date = event.end_date
       fee.sections ||= event.sections if fee.new_record?
