@@ -65,6 +65,10 @@
   margin: 0;
 }
 
+.fit-content {
+  width: fit-content;
+}
+
 .no-gutters {
   padding-right: 0;
   padding-left: 0
