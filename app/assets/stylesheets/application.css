@@ -220,6 +220,9 @@ hr.hatched {
 }
 
 /* //NAVIGATION & HEADER */
+.dropdown-menu .divider {
+  margin: calc(1em / 3) 0; /* default is too much on flatly, too little on other themes */
+}
 
 .video-embed {
   aspect-ratio: 16/9;
