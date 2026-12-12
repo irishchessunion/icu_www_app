@@ -1,4 +1,5 @@
 - date_locals = locals.merge(type: "date", klass: "fit-content", placeholder: t("date_format"), width: 3)
+- amount_locals = locals.merge(prefix: "€", precision: 2)
 
 - if (event = @fee.event)
   = f.hidden_field :event_id if @fee.new_record?
@@ -31,12 +32,12 @@
   = render "utils/text_field_for", date_locals.merge(param: :end_date, ttext: "fee.entry.end", mark: "required")
   %hr
 = render "utils/text_field_for", locals.merge(param: :name, text: t("fee.name"), mark: "required", width: 4)
-= render "utils/text_field_for", locals.merge(param: :amount, text: t("fee.amount"), mark: "required")
+= render "utils/text_field_for", amount_locals.merge(param: :amount, text: t("fee.amount"), mark: "required")
 %hr
 = render "utils/text_field_for", date_locals.merge(param: :sale_start, text: t("fee.sale_start"), mark: "defaulted")
 = render "utils/text_field_for", date_locals.merge(param: :sale_end, ttext: "fee.entry.sale_end", mark: "defaulted")
 %hr
-= render "utils/text_field_for", locals.merge(param: :discounted_amount, text: t("fee.discounted_amount"))
+= render "utils/text_field_for", amount_locals.merge(param: :discounted_amount, text: t("fee.discounted_amount"))
 = render "utils/text_field_for", date_locals.merge(param: :discount_deadline, text: t("fee.discount_deadline"))
 %hr
 = render "utils/text_field_for", locals.merge(param: :min_rating, text: t("fee.rating.min"))
@@ -46,5 +47,5 @@
 = render "utils/text_field_for", locals.merge(param: :max_age, text: t("fee.age.max"))
 = render "utils/text_field_for", date_locals.merge(param: :age_ref_date, ttext: "fee.entry.ref_date")
 %hr
-= render "utils/text_field_for", locals.merge(param: :url, text: t("fee.url"), width: 4)
+= render "utils/text_field_for", locals.merge(param: :url, text: t("fee.url"), placeholder: "https://example.com", width: 4)
 = render "utils/check_box_for", locals.merge(param: :organizer_only, ttext: "fee.entry.organizer_only", width: 1)
