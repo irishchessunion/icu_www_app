@@ -119,7 +119,7 @@ class Admin::FeesController < ApplicationController
       attrs.push(:type) if new_record
       if type == "Fee::Entry"
         attrs.push(:event_id) if new_record
-        attrs.push(:start_date, :end_date) if !new_record && @fee.event_id.nil? && current_user.admin?
+        attrs.push(:start_date, :end_date) if !new_record && @fee.event_id.nil?
         attrs.push(sections: [])
       end
     end

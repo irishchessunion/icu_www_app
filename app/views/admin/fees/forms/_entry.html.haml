@@ -27,7 +27,7 @@
             %span.slider
           = label_tag "fee_section_#{index}", section
   %hr
-- elsif @fee.persisted? && current_user.admin?
+- elsif @fee.persisted?
   = render "utils/text_field_for", date_locals.merge(param: :start_date, ttext: "fee.entry.start", mark: "required")
   = render "utils/text_field_for", date_locals.merge(param: :end_date, ttext: "fee.entry.end", mark: "required")
   %hr
