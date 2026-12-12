@@ -10,6 +10,7 @@ class Admin::FeesController < ApplicationController
     else
       @fees = Fee::Entry.accessible_by(current_ability).search(params, admin_fees_path)
     end
+    @item_counts = Item.where(fee_id: @fees.matches.map(&:id)).group(:fee_id).count
     save_last_search(@fees, :fees)
   end
 
