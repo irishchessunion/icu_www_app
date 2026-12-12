@@ -30,13 +30,13 @@
                     %small
                       = link_to event.name, event
                       = surround "(", ")" do
-                        = link_to "#{event.id}↗", admin_items_path(event_id: event.id)
+                        = link_to "#{event.id}↗", admin_items_path(event_id: event.id, status: "")
                 %td
                   - if (player = item.player)
                     = player.name
                     %small
                       = surround "(", ")" do
-                        = link_to "#{player.id}↗", admin_items_path(player_id: player.id)
+                        = link_to "#{player.id}↗", admin_items_path(player_id: player.id, status: "")
                   - else
                     = item.player_name
                 %td.text-right= euros(item.cost)

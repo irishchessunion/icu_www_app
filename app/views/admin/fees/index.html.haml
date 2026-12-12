@@ -21,7 +21,7 @@
                 %td= fee_event_link(fee)
                 %td= link_to fee.description, admin_fee_path(fee)
                 %td.text-right= euros(fee.current_amount)
-                %td.text-left.cell-no-wrap= link_to t("item.n_items", count: @item_counts.fetch(fee.id, 0)), admin_items_path(fee_id: fee.id)
+                %td.text-left.cell-no-wrap= link_to t("item.n_items", count: @item_counts.fetch(fee.id, 0)), admin_items_path(fee_id: fee.id, status: "")
                 %td.text-center= ok_ko(fee.active)
                 %td.text-center= ok_ko(fee.within_sale_dates?)
                 %td.text-center= ok_ko(fee.active && fee.within_sale_dates?)

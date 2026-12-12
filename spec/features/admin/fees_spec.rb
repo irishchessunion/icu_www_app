@@ -10,8 +10,9 @@ describe Fee do
     empty_fee = create(:subscription_fee)
 
     visit admin_fees_path
-    expect(page).to have_link("2 items", href: admin_items_path(fee_id: fee.id))
-    expect(page).to have_link("0 items", href: admin_items_path(fee_id: empty_fee.id))
+    expect(page).to have_link("0 items", href: admin_items_path(fee_id: empty_fee.id, status: ""))
+    click_link "2 items", href: admin_items_path(fee_id: fee.id, status: "")
+    expect(page).to have_css("td", text: fee.description, count: 2)
   end
 
   context "authorization" do
