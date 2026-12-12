@@ -1,16 +1,35 @@
-= render "utils/text_field_for", locals.merge(param: :name, text: t("fee.name"), mark: "required", width: 4)
-= render "utils/text_field_for", locals.merge(param: :amount, text: t("fee.amount"), mark: "required")
-- if @fee.event
-  -# The event is chosen by adding the fee from the event's page and can't be changed here
+- if (event = @fee.event)
   = f.hidden_field :event_id if @fee.new_record?
   .form-group
-    %label{class: "control-label col-#{locals[:col]}-#{locals[:pad]}"}= t("fee.event_id.label")
-    %div{class: "col-#{locals[:col]}-4"}
-      %p.form-control-static= link_to @fee.event.name, @fee.event
-- if @fee.event_id
-  = render "utils/text_field_for", locals.merge(param: :sections, ttext: "fee.entry.sections", width: 6)
-= render "utils/text_field_for", locals.merge(param: :start_date, ttext: "fee.entry.start", mark: "required", placeholder: t("date_format"), width: 3)
-= render "utils/text_field_for", locals.merge(param: :end_date, ttext: "fee.entry.end", mark: "required", placeholder: t("date_format"), width: 3)
+    %label.control-label.col-sm-3
+      = t("event.name")
+      %br
+      = t("event.dates")
+    %p.form-control-static.col-sm-9
+      = link_to event.name, event
+      %br
+      %span= [event.start_date, event.end_date].uniq.join(" ⇒ ")
+  - sections = event.section_names.compact_blank
+  - selected = @fee.section_names
+  .form-group
+    %strong.control-label.col-sm-3#fee_sections_label= t("fee.sections")
+    .col-sm-9{role: "group", "aria-labelledby": "fee_sections_label"}
+      = hidden_field_tag "fee[sections][]", "", id: nil
+      - if sections.empty?
+        %p.form-control-static.text-muted= t("event.sections.none")
+      - sections.each_with_index do |section, index|
+        .switch-group.voffset1
+          %label.switch
+            = check_box_tag "fee[sections][]", section, selected.include?(section), id: "fee_section_#{index}"
+            %span.slider
+          = label_tag "fee_section_#{index}", section
+  %hr
+- elsif @fee.persisted? && current_user.admin?
+  = render "utils/text_field_for", locals.merge(param: :start_date, ttext: "fee.entry.start", mark: "required", placeholder: t("date_format"), width: 3)
+  = render "utils/text_field_for", locals.merge(param: :end_date, ttext: "fee.entry.end", mark: "required", placeholder: t("date_format"), width: 3)
+  %hr
+= render "utils/text_field_for", locals.merge(param: :name, text: t("fee.name"), mark: "required", width: 4)
+= render "utils/text_field_for", locals.merge(param: :amount, text: t("fee.amount"), mark: "required")
 %hr
 = render "utils/text_field_for", locals.merge(param: :sale_start, text: t("fee.sale_start"), mark: "defaulted", placeholder: t("date_format"), width: 3)
 = render "utils/text_field_for", locals.merge(param: :sale_end, ttext: "fee.entry.sale_end", mark: "defaulted", placeholder: t("date_format"), width: 3)

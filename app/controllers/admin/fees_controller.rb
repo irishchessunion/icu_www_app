@@ -107,17 +107,21 @@ class Admin::FeesController < ApplicationController
   end
 
   def fee_params(new_record=false)
-    attrs = case params[:fee][:type]
+    type = new_record ? params[:fee][:type] : @fee.type
+    attrs = case type
       when "Fee::Subscription" then %i[years overseas]
-      when "Fee::Entry"        then %i[start_date end_date sale_start sale_end discounted_amount discount_deadline min_rating max_rating age_ref_date url sections organizer_only]
+      when "Fee::Entry"        then %i[sale_start sale_end discounted_amount discount_deadline min_rating max_rating age_ref_date url organizer_only]
       when "Fee::Other"        then %i[start_date end_date sale_start sale_end discounted_amount discount_deadline min_rating max_rating age_ref_date url days player_required]
       else []
     end
     if attrs.any?
       attrs += %i[name amount min_age max_age active]
       attrs.push(:type) if new_record
-      # An entry fee's event is set when it's created and can't be changed
-      attrs.push(:event_id) if new_record && params[:fee][:type] == "Fee::Entry"
+      if type == "Fee::Entry"
+        attrs.push(:event_id) if new_record
+        attrs.push(:start_date, :end_date) if !new_record && @fee.event_id.nil? && current_user.admin?
+        attrs.push(sections: [])
+      end
     end
     params[:fee].permit(attrs)
   end
