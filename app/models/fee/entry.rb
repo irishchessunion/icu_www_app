@@ -7,9 +7,8 @@ class Fee::Entry < Fee
   validate :sale_end_date
   validate :sections_subset_of_event
 
-  # @return [Array<String>] A collection of section names for this event. Mostly "Minor", "Intermediate", "Major", "Masters"
-  def section_names
-    (sections || '').split(',').map {|s| s.strip}
+  def sections=(value)
+    super(value.is_a?(Array) ? value.compact_blank.join(",") : value)
   end
 
   def description(full=false)
@@ -51,11 +50,13 @@ class Fee::Entry < Fee
   end
 
   def self.init_default_attributes(fee)
-    if fee.event_id
-      event = Event.find(fee.event_id)
-      fee.start_date ||= event.start_date
-      fee.end_date ||= event.end_date
-      fee.sections ||= event.sections
+    if fee.event_id && (event = fee.event)
+      if fee.persisted? && fee.start_date != event.start_date && fee.sale_end && fee.sale_end > event.start_date
+        fee.sale_end = event.start_date.yesterday
+      end
+      fee.start_date = event.start_date
+      fee.end_date = event.end_date
+      fee.sections ||= event.sections if fee.new_record?
     end
 
     if fee.start_date.present?

@@ -58,6 +58,7 @@ class Event < ApplicationRecord
   before_validation :ensure_time_controls_is_array
   before_validation :normalize_attributes
   before_validation :set_short_event
+  before_update :sync_entry_fee_dates, if: -> { will_save_change_to_start_date? || will_save_change_to_end_date? }
 
   wysiwyg_editable :note, required: false, filter_html: true
 
@@ -299,6 +300,15 @@ class Event < ApplicationRecord
   def set_short_event
     return if start_date.blank? || end_date.blank?
     self.short_event = (end_date - start_date).to_i + 1 <= MAX_SHORT_EVENT_DAYS
+  end
+
+  def sync_entry_fee_dates
+    fee_entries.each do |fee|
+      next if fee.save
+
+      errors.add(:base, "#{fee.name}: #{fee.errors.full_messages.to_sentence}")
+      throw :abort
+    end
   end
 
   def restrict_edits_if_started

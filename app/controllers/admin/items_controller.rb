@@ -8,11 +8,13 @@ class Admin::ItemsController < ApplicationController
     @params = params.permit(:description, :type, :status, :payment_method, :player_id, :first_name, :last_name, :date_type, :from_date, :to_date,
                             :format, :commit, :fee_id, :event_id)
 
+    fee = Fee.find_by(id: params[:fee_id]) if params[:fee_id].present?
+    @report_name = params[:description].presence || fee&.description(:full)
+
     if params[:event_id].present?
       event = Event.find_by(id: params[:event_id])
       @title = I18n.t("item.items_for_event", event: event&.name || I18n.t("item.event_not_found"))
     elsif params[:fee_id].present?
-      fee = Fee.find_by(id: params[:fee_id])
       @title = I18n.t("item.items_for_fee", fee: fee&.name || I18n.t("item.fee_not_found"))
     else
       @title = I18n.t("item.items")
@@ -28,19 +30,20 @@ class Admin::ItemsController < ApplicationController
 
     flash.now[:warning] = t("no_matches") if @items.count == 0
 
+    filename = (@report_name || @title).tr(" ", "_")
     respond_to do |format|
       format.html do
         if generating_csv?
-          send_data csv_data, filename: "items.csv", type: 'text/csv'
+          send_data csv_data, filename: "#{filename}.csv", type: 'text/csv'
         else
           render :index
         end
       end
       format.csv do
-        send_data csv_data, filename: "#{params[:description]}.csv", type: 'text/csv'
+        send_data csv_data, filename: "#{filename}.csv", type: 'text/csv'
       end
       format.txt do
-        send_data txt_data, filename: "#{params[:description]}.txt", type: 'text/txt'
+        send_data txt_data, filename: "#{filename}.txt", type: 'text/txt'
       end
     end
   end  
@@ -82,11 +85,11 @@ class Admin::ItemsController < ApplicationController
 
   def csv_data
     generator = Admin::EntryListCsvGenerator.new
-    generator.generate_from_items(@items.includes(fee: :event), params[:description], can?(:show, Cart), show_paid_date: true)
+    generator.generate_from_items(@items.includes(fee: :event), @report_name, can?(:show, Cart), show_paid_date: true)
   end
 
   def txt_data
     generator = Admin::SwissManagerGenerator.new
-    generator.generate_from_items(@items)
+    generator.generate_from_items(@items.matches.where(type: Item::Entry.name).paid)
   end
 end
