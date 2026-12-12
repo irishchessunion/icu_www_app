@@ -90,6 +90,6 @@ class Admin::ItemsController < ApplicationController
 
   def txt_data
     generator = Admin::SwissManagerGenerator.new
-    generator.generate_from_items(@items)
+    generator.generate_from_items(@items.matches.where(type: Item::Entry.name).paid)
   end
 end
