@@ -8,6 +8,8 @@
   = form.label param, text + mark(mark), class: "control-label col-#{col}-#{pad}"
   %div{class: "col-#{col}-#{width}"}
     - options = { class: ["form-control", local_assigns[:klass]], type: type, placeholder: placeholder, disabled: disabled }
+    - if local_assigns[:precision]
+      - options[:value] = number_with_precision(object.read_attribute_before_type_cast(param), precision: precision)
     - if local_assigns[:prefix].present?
       - prefix_id = form.field_id(param, :prefix)
       .input-group
