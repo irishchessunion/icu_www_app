@@ -7,7 +7,14 @@
 .form-group{class: object.errors[param].any? ? "has-error" : ""}
   = form.label param, text + mark(mark), class: "control-label col-#{col}-#{pad}"
   %div{class: "col-#{col}-#{width}"}
-    = form.text_field param, class: ["form-control", local_assigns[:klass]], type: type, placeholder: placeholder, disabled: disabled
+    - options = { class: ["form-control", local_assigns[:klass]], type: type, placeholder: placeholder, disabled: disabled }
+    - if local_assigns[:prefix].present?
+      - prefix_id = form.field_id(param, :prefix)
+      .input-group
+        %span.input-group-addon{id: prefix_id}= prefix
+        = form.text_field param, options.merge("aria-describedby": prefix_id)
+    - else
+      = form.text_field param, options
     - unless hint.blank?
       %br
       .help-block= hint
