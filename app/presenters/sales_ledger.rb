@@ -63,7 +63,7 @@ class SalesLedger
   end
 
   def process_items
-    Item.active.where.not(cost: nil).each do |item|
+    Item.active.where.not(cost: nil).preload(:fee).each do |item|
       type, season, sub_type, online = classify(item)
       if type && season
         if seasons.include?(season)
