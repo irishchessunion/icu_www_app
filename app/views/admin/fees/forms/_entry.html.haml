@@ -33,7 +33,6 @@
   %hr
 = render "utils/text_field_for", locals.merge(param: :name, text: t("fee.name"), mark: "required", width: 4)
 = render "utils/text_field_for", amount_locals.merge(param: :amount, text: t("fee.amount"), mark: "required")
-%hr
 = render "utils/text_field_for", date_locals.merge(param: :sale_start, text: t("fee.sale_start"), mark: "defaulted")
 = render "utils/text_field_for", date_locals.merge(param: :sale_end, ttext: "fee.entry.sale_end", mark: "defaulted")
 %hr
