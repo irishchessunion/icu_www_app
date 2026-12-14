@@ -68,8 +68,10 @@ module SessionsHelper
   end
 
   def completed_carts
-    cart_ids = session[:completed_carts] || []
-    cart_ids.map { |id| Cart.include_items_plus.where(id: id, status: "paid").first }
+    return Cart.paid.in_order_of(:id, session[:completed_carts] || []) if current_user.guest?
+
+    # Cash and cheque carts belong to the officer who recorded them.
+    current_user.carts.paid.where.not(payment_method: CashPayment::PAYMENT_METHODS).where.not(payment_completed: nil)
   end
 
   # @return [Cart]

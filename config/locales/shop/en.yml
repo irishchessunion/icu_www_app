@@ -19,6 +19,7 @@ en:
       cart_id: Cart ID
       checkout: Checkout
       completed: Completed payments
+      no_completed: No completed payments
       continue: Continue Shopping
       current: Current cart
       empty: Your cart is empty

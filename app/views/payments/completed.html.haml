@@ -1,11 +1,25 @@
 - content_for :title, t("shop.cart.completed")
+- content_for :header_bg_color, "var(--gray-lighter)"
+- @show_main_container = "false"
+
 - content_for :javascript do
   = render(:partial => "toggle_cart", :handlers => [:erb], :formats => [:js])
 
-%h3.text-center= t("shop.cart.completed")
-%hr
-- max = @completed_carts.size
-- @completed_carts.each_with_index do |cart, i|
-  = render "cart_summary", cart: cart, number: i + 1, max: max, toggle: true
-  = render "items", cart: cart, hidden: true
-  %hr
+= render "utils/title_panel", header_text: t("shop.cart.completed"), css: "no-margin"
+- if @years.present?
+  = render "utils/sub_panel_bar", padding: "0" do
+    %nav{"aria-label": t("year")}
+      %ul.nav.nav-tabs.underline-tabs
+        - @years.each do |year|
+          - selected = year == @year
+          %li{class: ("active" if selected)}
+            = link_to year.to_s, completed_path(year: year), "aria-current": ("page" if selected)
+
+.container.voffset3
+  - if @completed_carts.empty?
+    %p.text-center= t("shop.cart.no_completed")
+  - max = @completed_carts.size
+  - @completed_carts.each_with_index do |cart, i|
+    = render "cart_summary", cart: cart, number: i + 1, max: max, toggle: true
+    = render "items", cart: cart, hidden: true
+    %hr
