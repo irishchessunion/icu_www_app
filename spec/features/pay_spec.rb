@@ -54,7 +54,6 @@ describe "Pay", js: true do
   let(:expired_card)  { "Your card has expired. Try a different card." }
   let(:incorrect_cvc) { "Your card’s CVC is incorrect." }
 
-  let(:item)    { "li" }
   let(:title)   { "h3" }
 
   let(:player)            { create(:player) }
@@ -153,9 +152,9 @@ describe "Pay", js: true do
       fill_in_all_and_click_pay
 
       expect(page).to have_css(title, text: completed, wait: 20)
-      expect(page).to have_css(item, text: /\A#{total}: €#{"%.2f" % subscription.cost}\z/)
-      expect(page).to have_css(item, text: /\A#{payment_time}: 20\d\d-\d\d-\d\d \d\d:\d\d GMT\z/)
-      expect(page).to have_css(item, text: /\A#{confirmation_email_to}: #{player.email}\z/)
+      expect(page).to have_css(".panel tr", text: "#{total} €#{"%.2f" % subscription.cost}")
+      expect(page).to have_css("abbr[title='#{payment_time}']", text: /\A20\d\d-\d\d-\d\d \d\d:\d\d GMT\z/)
+      expect(page).to have_css(".panel-footer", text: "#{confirmation_email_to}: #{player.email}")
 
       cart.reload
       expect(cart).to be_paid

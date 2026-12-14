@@ -1,26 +1,43 @@
-- defined?(max)    || max    = 1
 - defined?(number) || number = nil
-- defined?(toggle) || toggle = false
 
 - if cart
-  .row
-    .col-md-1= "#{number}." if number && max > 1
-    .col-md-10
-      %ul
-        %li
-          = "#{t("shop.cart.total")}:"
-          %strong= euros(cart.total || cart.total_cost)
-        - if cart.payment_completed
-          %li
-            = "#{t("shop.payment.time")}:"
-            %strong= "#{cart.payment_completed.to_fs(:nosec)} GMT"
-        - if cart.confirmation_email
-          %li
-            = t("shop.payment.confirmation_sent.#{cart.confirmation_sent ? 'success' : 'failure'}") + ":"
-            %strong= cart.confirmation_email
-        %li
-          = "#{t("shop.payment.ref_number")}:"
-          %strong= cart.id
-        - if toggle
-          %li
-            = link_to t("shop.cart.show"), shop_path, id: "coggle-#{cart.id}", data: { coggle: cart.id }
+  - all_notes = cart.all_notes
+  .row{class: ("voffset3" if number && number > 1)}
+    .col-lg-9
+      .panel.panel-default.no-margin
+        .panel-heading
+          .inline-between
+            .inline-flex
+              %strong= "##{cart.id}"
+              %small.text-muted.hidden-xs= t("shop.payment.ref_number")
+            %abbr{title:"#{t("shop.payment.time")}"}= "#{cart.payment_completed.to_fs(:nosec)} GMT"
+        .table-responsive
+          %table.table.table-striped.no-margin
+            %thead
+              %tr
+                %th.col-sm-7= t("item.item")
+                %th.col-sm-3= t("member")
+                %th.col-sm-2.col-md-1.text-right= t("item.cost")
+                %th.col-sm-1.hidden-sm
+            %tbody
+              - cart.items.each do |item|
+                %tr
+                  %td= render "item_description", item: item, all_notes: all_notes
+                  %td= item.player_name
+                  %td.text-right= euros(item.cost)
+                  %td.col-sm-1.hidden-sm
+              %tr
+                %th{colspan: 2}= t("shop.cart.total")
+                %th.text-right= euros(cart.total_cost)
+                %th.col-sm-1.hidden-sm
+        - if all_notes.any?
+          .panel-body.small
+            %ul.list-unstyled.no-margin
+              - all_notes.each do |note, reference|
+                %li= "[#{reference}] #{note}"
+        - if cart.confirmation_email.present?
+          - sent = cart.confirmation_sent?
+          .panel-footer{class: sent ? "text-muted" : "text-danger"}
+            %small
+              = t("shop.payment.confirmation_sent.#{sent ? 'success' : 'failure'}") + ":"
+              = cart.confirmation_email
