@@ -54,7 +54,7 @@ describe "Pay", js: true do
   let(:expired_card)  { "Your card has expired. Try a different card." }
   let(:incorrect_cvc) { "Your card’s CVC is incorrect." }
 
-  let(:title)   { "h3" }
+  let(:title)   { "h2" }
 
   let(:player)            { create(:player) }
   let!(:subscription_fee) { create(:subscription_fee) }
