@@ -58,7 +58,7 @@ class Event < ApplicationRecord
   before_validation :ensure_time_controls_is_array
   before_validation :normalize_attributes
   before_validation :set_short_event
-  before_update :sync_entry_fee_dates, if: -> { will_save_change_to_start_date? || will_save_change_to_end_date? }
+  before_update :sync_entry_fee_dates, if: :dates_changing?
 
   wysiwyg_editable :note, required: false, filter_html: true
 
@@ -91,6 +91,7 @@ class Event < ApplicationRecord
   validate :restrict_edits_if_ended, on: :update
   validate :time_controls_must_be_valid
   validate :note_expansions
+  validate :valid_entry_fee_dates, on: :update, if: :dates_changing?
 
   scope :include_player, -> { includes(user: :player) }
   scope :ordered, -> { order(:start_date, :end_date, :name) }
@@ -302,13 +303,20 @@ class Event < ApplicationRecord
     self.short_event = (end_date - start_date).to_i + 1 <= MAX_SHORT_EVENT_DAYS
   end
 
-  def sync_entry_fee_dates
-    fee_entries.each do |fee|
-      next if fee.save
+  def dates_changing?
+    will_save_change_to_start_date? || will_save_change_to_end_date?
+  end
 
-      errors.add(:base, "#{fee.name}: #{fee.errors.full_messages.to_sentence}")
-      throw :abort
+  def valid_entry_fee_dates
+    return if errors.any?
+
+    fee_entries.each do |fee|
+      errors.add(:base, "#{fee.name}: #{fee.rescheduling_error}") unless fee.valid?
     end
+  end
+
+  def sync_entry_fee_dates
+    fee_entries.each(&:save!)
   end
 
   def restrict_edits_if_started

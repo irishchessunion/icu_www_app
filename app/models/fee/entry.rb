@@ -49,6 +49,16 @@ class Fee::Entry < Fee
     @overseas_subscription ||= Fee::Subscription.on_sale.find_by(overseas: true, years: Season.new(start_date).to_s)
   end
 
+  def rescheduling_error
+    if errors.include?(:sale_start)
+      "Sale starts on #{sale_start}, after the new sale end (#{sale_end}). Edit the fee first."
+    elsif errors.include?(:discount_deadline)
+      "No discount deadline fits between #{sale_start} and #{sale_end}. Edit the fee first."
+    else
+      errors.full_messages.to_sentence
+    end
+  end
+
   def self.init_default_attributes(fee)
     if fee.event_id && (event = fee.event)
       fee.start_date = event.start_date

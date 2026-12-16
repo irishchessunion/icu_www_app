@@ -345,6 +345,22 @@ describe Event do
       expect(fee.reload.sale_end).to eq sale_end
       expect(fee.discount_deadline).to eq deadline
     end
+
+    it "flags fees that go on sale too late" do
+      fee = create(:entry_fee, event: event, sale_start: new_start)
+
+      event.start_date = new_start
+      expect(event).not_to be_valid
+      expect(event.errors[:base].first).to include(fee.name, new_start.to_s, sale_end.to_s)
+    end
+
+    it "rejects sales too short for a discount" do
+      fee = create(:entry_fee, event: event, sale_start: sale_end.yesterday, discounted_amount: 40, discount_deadline: new_start)
+
+      expect(event.update(start_date: new_start)).to be false
+      expect(event.errors[:base].first).to include(fee.name, "discount deadline", sale_end.to_s)
+      expect(fee.reload.discount_deadline).to eq new_start
+    end
   end
 
   context "registration_deadline" do
