@@ -34,4 +34,16 @@ module ItemsHelper
   def admin_items_path_for_fee(fee_id)
     admin_items_path(fee_id: fee_id, status: "")
   end
+
+  def item_filter_link(filter, id)
+    path = filter == :fee_id ? admin_items_path_for_fee(id) : admin_items_path(filter => id, status: "")
+    safe_join(["(", link_to("#{id}↗", path, class: "text-info"), ")"])
+  end
+
+  def item_player_link(item)
+    player = item.player
+    return item.player_name unless player
+
+    safe_join([player.name, content_tag(:small, item_filter_link(:player_id, player.id))], " ")
+  end
 end

@@ -26,23 +26,13 @@
                 %td
                   = item.description
                   - if item.fee_id
-                    %small
-                      = surround "(", ")" do
-                        = link_to "#{item.fee_id}↗", admin_items_path_for_fee(item.fee_id), class: "text-info"
+                    %small= item_filter_link(:fee_id, item.fee_id)
                   - if item.is_a?(Item::Entry) && (event = item.fee&.event)
                     %br
                     %small
                       = link_to event.name, event
-                      = surround "(", ")" do
-                        = link_to "#{event.id}↗", admin_items_path(event_id: event.id, status: ""), class: "text-info"
-                %td
-                  - if (player = item.player)
-                    = player.name
-                    %small
-                      = surround "(", ")" do
-                        = link_to "#{player.id}↗", admin_items_path(player_id: player.id, status: ""), class: "text-info"
-                  - else
-                    = item.player_name
+                      = item_filter_link(:event_id, event.id)
+                %td= item_player_link(item)
                 %td.text-right= euros(item.cost)
                 %td= t("shop.payment.status.#{item.status}")
                 %td= t("shop.payment.method.#{item.payment_method}") if item.payment_method
