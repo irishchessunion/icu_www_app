@@ -30,4 +30,8 @@ module ItemsHelper
     ]
     options_for_select(types, selected)
   end
+
+  def admin_items_path_for_fee(fee_id)
+    admin_items_path(fee_id: fee_id, status: "")
+  end
 end

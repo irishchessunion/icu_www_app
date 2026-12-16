@@ -28,7 +28,7 @@
                   - if item.fee_id
                     %small
                       = surround "(", ")" do
-                        = link_to "#{item.fee_id}↗", admin_items_path(fee_id: item.fee_id, status: ""), class: "text-info"
+                        = link_to "#{item.fee_id}↗", admin_items_path_for_fee(item.fee_id), class: "text-info"
                   - if item.is_a?(Item::Entry) && (event = item.fee&.event)
                     %br
                     %small
