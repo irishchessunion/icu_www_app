@@ -51,6 +51,7 @@ en:
     map: Forthcoming Events Map
     map_aria: Map View
     name: Event name
+    no_longer_active: This event is no longer active.
     start: Start date
     pairings: Pairings
     pairings_url: Pairings URL
