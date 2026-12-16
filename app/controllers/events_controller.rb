@@ -4,6 +4,7 @@ require 'cgi'
 class EventsController < ApplicationController
   before_action :redirect_to_www
   def index
+    params.delete(:include_inactive) unless can?(:create, Event)
     @events = Event.search(params, events_path)
     @map_events = Event.with_geocodes.search(params, events_path)
     # Map coordinates of default area bounds [Lat, Lng]
@@ -15,6 +16,9 @@ class EventsController < ApplicationController
 
   def show
     @event = Event.find(params[:id])
+    if !@event.active && !can?(:create, Event)
+      return redirect_to events_path, alert: t("event.no_longer_active")
+    end
 
     @on_sale_fees = @event.fee_entries.on_sale.select { |f| can?(:show, f) }
     @paid_entries = @event.items.paid.includes(:player).to_a
