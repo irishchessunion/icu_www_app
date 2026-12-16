@@ -320,6 +320,33 @@ describe Event do
     end
   end
 
+  context "bringing an event forward" do
+    let(:event) { create(:event) }
+    let(:new_start) { Date.today + 10 }
+    let(:sale_end) { new_start.yesterday }
+
+    it "adjusts only conflicting deadlines" do
+      fee = create(:entry_fee, event: event, discounted_amount: 40, discount_deadline: sale_end)
+      early = create(:entry_fee, event: event, name: "Early", sale_end: new_start)
+
+      event.update!(start_date: new_start)
+
+      expect(fee.reload.sale_end).to eq sale_end
+      expect(fee.discount_deadline).to eq sale_end.yesterday
+      expect(early.reload.sale_end).to eq new_start
+    end
+
+    it "keeps an earlier discount deadline" do
+      deadline = sale_end - 3
+      fee = create(:entry_fee, event: event, discounted_amount: 40, discount_deadline: deadline)
+
+      event.update!(start_date: new_start)
+
+      expect(fee.reload.sale_end).to eq sale_end
+      expect(fee.discount_deadline).to eq deadline
+    end
+  end
+
   context "registration_deadline" do
     let(:event) { create(:event) }
 

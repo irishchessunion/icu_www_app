@@ -51,9 +51,6 @@ class Fee::Entry < Fee
 
   def self.init_default_attributes(fee)
     if fee.event_id && (event = fee.event)
-      if fee.persisted? && fee.start_date != event.start_date && fee.sale_end && fee.sale_end > event.start_date
-        fee.sale_end = event.start_date.yesterday
-      end
       fee.start_date = event.start_date
       fee.end_date = event.end_date
       fee.sections ||= event.sections if fee.new_record?
@@ -80,6 +77,16 @@ class Fee::Entry < Fee
 
   def default_attributes
     Fee::Entry.init_default_attributes(self)
+    adjust_sale_dates if persisted? && event_id && will_save_change_to_start_date?
+  end
+
+  def adjust_sale_dates
+    return unless sale_end > start_date
+
+    self.sale_end = start_date.yesterday
+    return unless discounted_amount && discount_deadline && discount_deadline >= sale_end
+
+    self.discount_deadline = sale_end.yesterday if sale_end.yesterday > sale_start
   end
 
   def sale_end_date
