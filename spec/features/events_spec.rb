@@ -74,6 +74,31 @@ describe Event do
     end
   end
 
+  context "inactive events" do
+    before { event.update!(active: false) }
+
+    it "hides events from guests and members" do
+      ["guest", nil].each do |role|
+        login role
+        visit events_path(include_inactive: "on")
+        expect(page).not_to have_link(event.name)
+
+        visit event_path(event)
+        expect(page).to have_current_path(events_path)
+        expect(page).to have_css(failure, text: I18n.t("event.no_longer_active"))
+      end
+    end
+
+    it "allows anyone who can create events" do
+      %w[organiser editor treasurer admin].each do |role|
+        login role
+        visit events_path(include_inactive: "on")
+        click_link event.name
+        expect(page).to have_css(".show-panel h2", text: event.name)
+      end
+    end
+  end
+
   context "admin/organiser show page" do
     it "shows the admin panel to the event owner" do
       login event.user

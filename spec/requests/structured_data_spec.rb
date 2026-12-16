@@ -48,6 +48,8 @@ describe "Public page structured data", type: :request do
 
   it "omits structured data for inactive events" do
     event = create(:event, active: false)
+    organiser = create(:user, roles: "organiser")
+    post sessions_path, params: { email: organiser.email, password: "password" }
 
     get event_path(event)
 
