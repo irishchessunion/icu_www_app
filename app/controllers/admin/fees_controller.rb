@@ -110,20 +110,25 @@ class Admin::FeesController < ApplicationController
     type = new_record ? params[:fee][:type] : @fee.type
     attrs = case type
       when "Fee::Subscription" then %i[years overseas]
-      when "Fee::Entry"        then %i[sale_start sale_end discounted_amount discount_deadline min_rating max_rating age_ref_date url organizer_only]
+      when "Fee::Entry"        then entry_fee_attrs(new_record)
       when "Fee::Other"        then %i[start_date end_date sale_start sale_end discounted_amount discount_deadline min_rating max_rating age_ref_date url days player_required]
       else []
     end
     if attrs.any?
       attrs += %i[name amount min_age max_age active]
       attrs.push(:type) if new_record
-      if type == "Fee::Entry"
-        attrs.push(:event_id) if new_record
-        attrs.push(:start_date, :end_date) if !new_record && @fee.event_id.nil?
-        attrs.push(sections: [])
-      end
     end
     params[:fee].permit(attrs)
+  end
+
+  def entry_fee_attrs(new_record)
+    attrs = %i[sale_start sale_end discounted_amount discount_deadline min_rating max_rating age_ref_date url organizer_only]
+    if new_record
+      attrs.push(:event_id)
+    elsif @fee.event_id.nil?
+      attrs.push(:start_date, :end_date)
+    end
+    attrs.push(sections: [])
   end
 
   def stuff_for_show
