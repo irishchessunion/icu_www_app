@@ -47,7 +47,7 @@ class Admin::EventsController < ApplicationController
       end
       redirect_to admin_event_path(@event), notice: "Event was successfully updated"
     else
-      flash_first_error(@event, base_only: true)
+      flash.now[:alert] = @event.errors[:base].join(" ") if @event.errors[:base].any?
       render action: "edit"
     end
   end
