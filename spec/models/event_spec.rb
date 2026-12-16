@@ -346,12 +346,36 @@ describe Event do
       expect(fee.discount_deadline).to eq deadline
     end
 
+    it "recalculates deadlines on retry" do
+      deadline = new_start + 5
+      fee = create(:entry_fee, event: event, discounted_amount: 40, discount_deadline: deadline)
+      event.start_date = new_start
+      expect(event).to be_valid
+
+      later_start = new_start + 10
+      event.update!(start_date: later_start)
+      expect(fee.reload.sale_end).to eq later_start.yesterday
+      expect(fee.discount_deadline).to eq deadline
+    end
+
+    it "syncs fees when event validation is skipped" do
+      fee = create(:entry_fee, event: event)
+      event.start_date = new_start
+      event.save!(validate: false)
+
+      expect(fee.reload.start_date).to eq new_start
+      expect(fee.sale_end).to eq sale_end
+    end
+
     it "flags fees that go on sale too late" do
       fee = create(:entry_fee, event: event, sale_start: new_start)
 
       event.start_date = new_start
       expect(event).not_to be_valid
       expect(event.errors[:base].first).to include(fee.name, new_start.to_s, sale_end.to_s)
+
+      event.update!(start_date: new_start.tomorrow)
+      expect(fee.reload.sale_end).to eq new_start
     end
 
     it "rejects sales too short for a discount" do

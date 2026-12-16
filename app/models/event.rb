@@ -310,13 +310,14 @@ class Event < ApplicationRecord
   def valid_entry_fee_dates
     return if errors.any?
 
-    fee_entries.each do |fee|
+    # Validate fresh records so proposed dates don't change the cached fees.
+    fee_entries.all.each do |fee|
       errors.add(:base, "#{fee.name}: #{fee.rescheduling_error}") unless fee.valid?
     end
   end
 
   def sync_entry_fee_dates
-    fee_entries.each(&:save!)
+    fee_entries.reload.each(&:save!)
   end
 
   def restrict_edits_if_started
