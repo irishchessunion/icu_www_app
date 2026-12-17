@@ -1,7 +1,7 @@
 class PaymentsController < ApplicationController
   def shop
     @fees = Fee.for_sale
-    @completed_carts = completed_carts
+    @has_completed_carts = completed_carts.exists?
     @current_season = Season.new
     @next_season = @current_season.next if Date.today.month == 8
   end
@@ -60,7 +60,14 @@ class PaymentsController < ApplicationController
   end
 
   def completed
-    @completed_carts = completed_carts
+    carts = completed_carts
+    unless current_user.guest?
+      @years = carts.distinct.pluck("YEAR(payment_completed)").sort.reverse
+      @year = @years.find { |year| year.to_s == params[:year] } || @years.first
+      carts = carts.where(payment_completed: Time.zone.local(@year).all_year) if @year
+      carts = carts.order(payment_completed: :desc, id: :desc)
+    end
+    @completed_carts = carts.include_items_plus.to_a
   end
 
   def new_payment_error

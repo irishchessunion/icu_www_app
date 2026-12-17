@@ -1,6 +1,9 @@
 - content_for :title, t("shop.payment.completed")
+- content_for :header_bg_color, "var(--gray-lighter)"
+- @show_main_container = "false"
 
-%h3.text-center= t("shop.payment.completed")
-%hr
-= render "cart_summary", cart: @cart
-= render "items", cart: @cart
+= render "utils/title_panel", header_text: t("shop.payment.completed")
+
+.container
+  = render "cart_summary", cart: @cart
+  = link_to t("shop.cart.all_completed"), completed_path, class: "btn btn-info voffset2"

@@ -174,6 +174,38 @@ describe PaymentsController do
     end
   end
 
+  context "completed payments" do
+    render_views
+
+    it "shows the user's paid online and free checkouts by completion year, newest first" do
+      user = create(:user)
+      session[:user_id] = user.id
+      paid = { user: user, status: "paid", payment_method: "stripe", payment_completed: "2023-12-31 23:59:59" }
+      older = create(:cart, **paid)
+      latest = create(:cart, **paid, payment_completed: "2025-02-01")
+      free = create(:cart, **paid, payment_method: "free", payment_completed: "2025-01-01")
+      create(:cart, **paid, user: create(:user))
+      create(:cart, **paid, status: "part_refunded")
+      create(:cart, **paid, payment_method: "cash", payment_completed: "2024-01-01")
+      create(:cart, **paid, payment_method: "cheque")
+
+      get :completed
+      expect(response.parsed_body.css("main nav a[href]").map(&:text)).to eq %w[2025 2023]
+      expect(assigns(:completed_carts)).to eq [latest, free]
+
+      get :completed, params: { year: "2023" }
+      expect(response.parsed_body.css('main nav a[aria-current="page"]').map(&:text)).to eq ["2023"]
+      expect(assigns(:completed_carts)).to eq [older]
+    end
+
+    it "shows guests their session payments without a year menu" do
+      cart = create(:cart, status: "paid", payment_method: "stripe", payment_completed: 1.year.ago)
+      get :completed, session: { completed_carts: [cart.id] }
+      expect(assigns(:completed_carts)).to eq [cart]
+      expect(response.parsed_body.at_css(".sub-panel-bar")).to be_nil
+    end
+  end
+
   context "the current cart has an item whose discount has expired" do
     let(:cart) { create(:cart) }
 

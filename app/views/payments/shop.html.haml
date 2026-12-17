@@ -7,7 +7,7 @@
 - if current_user.guest?
   = render "guest_help"
 
-- if current_cart || @completed_carts.present?
+- if current_cart || @has_completed_carts
   .row
     .col-sm-12.text-center
       - if current_cart
@@ -17,7 +17,7 @@
           = succeed(",") do
             = t("item.n_items", count: current_cart.items.count)
           = euros(current_cart.total_cost)
-      - if @completed_carts.present?
+      - if @has_completed_carts
         = link_to t("shop.cart.completed"), completed_path, class: "btn btn-info btn-md"
   %hr
 - @fees.sort_by{ |k,v| Fee::TYPES.index(k) }.each do |type, fees|
