@@ -20,10 +20,37 @@ module EventsHelper
     options_for_select(years, selected)
   end
 
-  def user_menu(selected_user_id, default=nil)
-    users = User.vips.by_name.map { |user| [user.name, user.id] }
-    users.unshift([default, ""]) if default
-    options_for_select(users, selected_user_id)
+  def event_user_name(user)
+    user&.player&.name || t("unknown")
+  end
+
+  def event_user_options(users = User.vips.by_name)
+    users.filter_map { |user| [user.name, user.id] if user.player }
+  end
+
+  def available_event_user_options(event)
+    assigned_ids = event.event_users.select(:user_id)
+    users = User.organisers.where.not(id: event.user_id).where.not(id: assigned_ids)
+    event_user_options(users.by_name)
+  end
+
+  def event_owner_filter(selected_id)
+    options_for_select(event_user_options.unshift([t("all"), ""]), selected_id)
+  end
+
+  def event_owner_menu(event)
+    selected_id = event.new_record? ? current_user.id : event.user_id
+    users = event_user_options
+
+    # if no user show "select user" option by default
+    if selected_id.nil?
+      users.unshift([t("event.admin.select_user"), ""])
+    elsif users.none? { |_, id| id == selected_id }
+      # else:keeps the saved owner id if their account was deleted or roles removed
+      users.unshift([event_user_name(event.owner), selected_id])
+    end
+
+    options_for_select(users, selected_id.to_s)
   end
 
   def formatted_event_dates(event)

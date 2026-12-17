@@ -34,7 +34,7 @@
                       %span.label.label-rounded.label-margin-left.panel-pastel-success= t("event.admin.full_access")
                 %td= event.dates
                 - if current_user.admin?
-                  %td= event.user.name
+                  %td= event_user_name(event.owner)
                 %td.text-center= ok_ko(event.active)
 
   .row
@@ -64,7 +64,7 @@
 
                 %td= event.dates
                 - if current_user.admin?
-                  %td= event.user.name
+                  %td= event_user_name(event.owner)
                 %td.text-center= ok_ko(event.active)
             = render "utils/pagination_links", pager: @events[:past], columns: current_user.admin? ? 4 : 3
 
