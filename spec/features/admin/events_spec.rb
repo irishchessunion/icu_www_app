@@ -360,6 +360,14 @@ describe Event do
       expect(page).to have_css("li", text: I18n.t("unknown"))
     end
 
+    it "shows Unknown when the owner's player is missing" do
+      organiser1.player.destroy!
+      login admin_user
+      visit admin_events_path
+
+      expect(page).to have_css("td", exact_text: I18n.t("unknown"), count: 2)
+    end
+
     context "admin view" do
       before do
         login admin_user

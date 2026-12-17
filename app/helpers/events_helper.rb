@@ -24,6 +24,14 @@ module EventsHelper
     user&.player&.name || t("unknown")
   end
 
+  def event_user_options(users = User.vips.by_name)
+    users.filter_map { |user| [user.name, user.id] if user.player }
+  end
+
+  def event_owner_filter(selected_id)
+    options_for_select(event_user_options.unshift([t("all"), ""]), selected_id)
+  end
+
   def user_menu(selected_user_id, default=nil)
     users = User.vips.by_name.map { |user| [user.name, user.id] }
     users.unshift([default, ""]) if default
