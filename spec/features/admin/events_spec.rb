@@ -481,6 +481,31 @@ describe Event do
     expect(names).to eq [entries.first, undated_entry, *entries[1, 6]].map { |entry| entry.player.name }
   end
 
+  it "preserves a deleted owner's ID on edit" do
+    event = create(:event)
+    owner = event.user
+    owner.destroy!
+    login "admin"
+    visit edit_admin_event_path(event)
+
+    expect(page).to have_select(I18n.t("event.user"), selected: I18n.t("unknown"))
+    fill_in location, with: "Dublin"
+    click_button save
+    expect(event.reload).to have_attributes(location: "Dublin", user_id: owner.id)
+  end
+
+  it "prompts for an owner when none is set" do
+    event = create(:event)
+    event.update_column(:user_id, nil)
+    admin = login "admin"
+    visit edit_admin_event_path(event)
+
+    expect(page).to have_select(I18n.t("event.user"), selected: I18n.t("event.admin.select_user"))
+    select admin.name, from: I18n.t("event.user")
+    click_button save
+    expect(event.reload.user).to eq admin
+  end
+
   context "edit a event thats ended" do
     let(:user) { create(:user, roles: "organiser") }
 
