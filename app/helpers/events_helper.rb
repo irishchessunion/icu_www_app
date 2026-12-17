@@ -28,6 +28,12 @@ module EventsHelper
     users.filter_map { |user| [user.name, user.id] if user.player }
   end
 
+  def available_event_user_options(event)
+    assigned_ids = event.event_users.select(:user_id)
+    users = User.organisers.where.not(id: event.user_id).where.not(id: assigned_ids)
+    event_user_options(users.by_name)
+  end
+
   def event_owner_filter(selected_id)
     options_for_select(event_user_options.unshift([t("all"), ""]), selected_id)
   end
