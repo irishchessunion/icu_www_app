@@ -53,6 +53,10 @@ class Fee < ApplicationRecord
     Season.new(years)
   end
 
+  def section_names
+    sections.to_s.split(",").map(&:strip)
+  end
+
   def subtype(version=nil)
     Fee.subtype(type.presence || self.class.to_s, version)
   end

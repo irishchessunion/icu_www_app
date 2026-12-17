@@ -19,7 +19,7 @@ module FeesHelper
 
   def fee_event_link(fee)
     if fee.type == "Fee::Entry" && fee.event_id.present?
-      link_to fee.event.name, event_path(fee.event)
+      safe_join(["Entry (", link_to(fee.event.name, event_path(fee.event)), ")"])
     elsif fee.type == "Fee::Subscription"
       "Subscription"
     elsif fee.type == "Fee::Other"

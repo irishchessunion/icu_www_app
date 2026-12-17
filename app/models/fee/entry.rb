@@ -7,9 +7,8 @@ class Fee::Entry < Fee
   validate :sale_end_date
   validate :sections_subset_of_event
 
-  # @return [Array<String>] A collection of section names for this event. Mostly "Minor", "Intermediate", "Major", "Masters"
-  def section_names
-    (sections || '').split(',').map {|s| s.strip}
+  def sections=(value)
+    super(value.is_a?(Array) ? value.compact_blank.join(",") : value)
   end
 
   def description(full=false)
@@ -50,12 +49,21 @@ class Fee::Entry < Fee
     @overseas_subscription ||= Fee::Subscription.on_sale.find_by(overseas: true, years: Season.new(start_date).to_s)
   end
 
+  def rescheduling_error
+    if errors.include?(:sale_start)
+      "Sale starts on #{sale_start}, after the new sale end (#{sale_end}). Edit the fee first."
+    elsif errors.include?(:discount_deadline)
+      "No discount deadline fits between #{sale_start} and #{sale_end}. Edit the fee first."
+    else
+      errors.full_messages.to_sentence
+    end
+  end
+
   def self.init_default_attributes(fee)
-    if fee.event_id
-      event = Event.find(fee.event_id)
-      fee.start_date ||= event.start_date
-      fee.end_date ||= event.end_date
-      fee.sections ||= event.sections
+    if fee.event_id && (event = fee.event)
+      fee.start_date = event.start_date
+      fee.end_date = event.end_date
+      fee.sections ||= event.sections if fee.new_record?
     end
 
     if fee.start_date.present?
@@ -79,6 +87,16 @@ class Fee::Entry < Fee
 
   def default_attributes
     Fee::Entry.init_default_attributes(self)
+    adjust_sale_dates if persisted? && event_id && will_save_change_to_start_date?
+  end
+
+  def adjust_sale_dates
+    return unless sale_end > start_date
+
+    self.sale_end = start_date.yesterday
+    return unless discounted_amount && discount_deadline && discount_deadline >= sale_end
+
+    self.discount_deadline = sale_end.yesterday if sale_end.yesterday > sale_start
   end
 
   def sale_end_date

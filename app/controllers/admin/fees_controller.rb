@@ -10,6 +10,7 @@ class Admin::FeesController < ApplicationController
     else
       @fees = Fee::Entry.accessible_by(current_ability).search(params, admin_fees_path)
     end
+    @item_counts = Item.where(fee_id: @fees.matches.map(&:id)).group(:fee_id).count
     save_last_search(@fees, :fees)
   end
 
@@ -106,19 +107,28 @@ class Admin::FeesController < ApplicationController
   end
 
   def fee_params(new_record=false)
-    attrs = case params[:fee][:type]
+    type = new_record ? params[:fee][:type] : @fee.type
+    attrs = case type
       when "Fee::Subscription" then %i[years overseas]
-      when "Fee::Entry"        then %i[start_date end_date sale_start sale_end discounted_amount discount_deadline min_rating max_rating age_ref_date url sections organizer_only]
+      when "Fee::Entry"        then entry_fee_attrs(new_record)
       when "Fee::Other"        then %i[start_date end_date sale_start sale_end discounted_amount discount_deadline min_rating max_rating age_ref_date url days player_required]
       else []
     end
     if attrs.any?
       attrs += %i[name amount min_age max_age active]
       attrs.push(:type) if new_record
-      # An entry fee's event is set when it's created and can't be changed
-      attrs.push(:event_id) if new_record && params[:fee][:type] == "Fee::Entry"
     end
     params[:fee].permit(attrs)
+  end
+
+  def entry_fee_attrs(new_record)
+    attrs = %i[sale_start sale_end discounted_amount discount_deadline min_rating max_rating age_ref_date url organizer_only]
+    if new_record
+      attrs.push(:event_id)
+    elsif @fee.event_id.nil?
+      attrs.push(:start_date, :end_date)
+    end
+    attrs.push(sections: [])
   end
 
   def stuff_for_show
