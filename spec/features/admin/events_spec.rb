@@ -348,6 +348,18 @@ describe Event do
       end
     end
 
+    it "lets admins view events with deleted owners" do
+      organiser1.destroy!
+      login admin_user
+      visit admin_events_path
+
+      expect(page).to have_css("td", exact_text: I18n.t("unknown"), count: 2)
+      expect(page).to have_css("td", exact_text: organiser2.name, count: 2)
+
+      click_link upcoming_event1.name
+      expect(page).to have_css("li", text: I18n.t("unknown"))
+    end
+
     context "admin view" do
       before do
         login admin_user

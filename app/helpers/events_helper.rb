@@ -20,6 +20,10 @@ module EventsHelper
     options_for_select(years, selected)
   end
 
+  def event_user_name(user)
+    user&.player&.name || t("unknown")
+  end
+
   def user_menu(selected_user_id, default=nil)
     users = User.vips.by_name.map { |user| [user.name, user.id] }
     users.unshift([default, ""]) if default
