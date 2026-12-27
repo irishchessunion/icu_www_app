@@ -11,14 +11,14 @@
       %ul.panel-list.with-divider
         %li.inline-between
           %span
-            = @event.owner.name
+            = event_user_name(@event.owner)
             %span.label.label-rounded.label-margin-left.panel-pastel-info= t("event.admin.owner")
 
         - @event.event_users.includes(:user).each do |event_user|
           - next if event_user.user_id == @event.user_id
           %li.inline-between
             %span
-              = event_user.user.name
+              = event_user_name(event_user.user)
               .label.label-rounded.label-margin-left{class: event_user.full_access? ? "panel-pastel-success" : "panel-pastel-warning"}
                 = t("event.admin.#{event_user.role}")
             - if current_user.admin? || @event.owner?(current_user)
