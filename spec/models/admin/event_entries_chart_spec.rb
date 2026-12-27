@@ -3,7 +3,7 @@ require 'rails_helper'
 describe Admin::EventEntriesChart do
   let(:today) { Date.new(2026, 1, 8) }
   let(:event) { create(:event, sections: "A, B", subscription_required: false) }
-  let(:standard) { create(:entry_fee, event: event, name: "Standard", amount: 50) }
+  let(:standard) { create(:entry_fee, event: event, name: "Standard", amount: 50, sale_start: nil) }
 
   def chart(period = "day")
     described_class.new(event, period: period, today: today).data

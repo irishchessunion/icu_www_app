@@ -1,13 +1,24 @@
-- defined?(disabled)    || disabled    = false
-- defined?(mark)        || mark        = "none"
-- defined?(placeholder) || placeholder = nil
-- defined?(type)        || type        = "text"
+- defined?(mark) || mark = "none"
 - if defined?(ttext); text = t(ttext + ".label"); hint = t(ttext + ".hint", default: ""); end
 
+-# https://bootstrapdocs.com/v3.0.2/docs/components/#input-groups
 .form-group{class: object.errors[param].any? ? "has-error" : ""}
   = form.label param, text + mark(mark), class: "control-label col-#{col}-#{pad}"
   %div{class: "col-#{col}-#{width}"}
-    = form.text_field param, class: "form-control", type: type, placeholder: placeholder, disabled: disabled
+    -# these IDs are so screen readers can announce the prefix and postfix
+    - prefix_id = form.field_id(param, :prefix) if local_assigns[:prefix].present?
+    - postfix_id = form.field_id(param, :postfix) if local_assigns[:postfix].present?
+    - addon_ids = [prefix_id, postfix_id].compact
+    - field = form.text_field param, text_field_options(local_assigns, addon_ids)
+    - if addon_ids.any?
+      .input-group
+        - if prefix_id
+          %span.input-group-addon{id: prefix_id}= prefix
+        = field
+        - if postfix_id
+          %span.input-group-addon{id: postfix_id}= postfix
+    - else
+      = field
     - unless hint.blank?
       %br
       .help-block= hint

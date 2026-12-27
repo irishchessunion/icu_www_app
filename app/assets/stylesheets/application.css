@@ -65,6 +65,10 @@
   margin: 0;
 }
 
+.fit-content {
+  width: fit-content;
+}
+
 .no-gutters {
   padding-right: 0;
   padding-left: 0
@@ -98,6 +102,16 @@
   flex-direction: row;
   gap: 0 8px;
   align-items: center;
+}
+
+table a:not(.btn):hover,
+.table a:not(.btn):hover {
+  text-decoration: solid;
+}
+table a.text-info:hover,
+.table a.text-info:hover {
+  color: var(--brand-info-dark);
+  text-decoration: underline;
 }
 
 hr.hatched {
