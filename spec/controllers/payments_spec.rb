@@ -174,6 +174,23 @@ describe PaymentsController do
     end
   end
 
+  context "a payment that fails our checks, after an earlier completed payment" do
+    it "goes back to the cart with an error instead of confirming the earlier payment" do
+      earlier = create(:cart, status: "paid", payment_method: "stripe", payment_completed: Time.now)
+      cart = create(:cart)
+      create(:subscription_item, fee: create(:subscription_fee), cart: cart)
+      session[:completed_carts] = [earlier.id]
+      session[:cart_id] = cart.id
+
+      post "charge", params: { payment_name: "Mark Orr", confirmation_email: "mark@markorr.net" }
+
+      expect(response).to redirect_to cart_path
+      expect(flash[:alert]).to eq "Something went wrong, please contact webmaster@icu.ie"
+      expect(cart.reload).to be_unpaid
+      expect(session[:completed_carts]).to eq [earlier.id]
+    end
+  end
+
   context "the current cart has an item whose discount has expired" do
     let(:cart) { create(:cart) }
 
