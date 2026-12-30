@@ -8,7 +8,6 @@ describe Fee::Entry do
   let(:clone)             { I18n.t("fee.clone") }
   let(:discount_deadline) { I18n.t("fee.discount_deadline") }
   let(:discounted_amount) { I18n.t("fee.discounted_amount") }
-  let(:end_date)          { I18n.t("fee.end") }
   let(:entry)             { I18n.t("fee.type.entry") }
   let(:max_age)           { I18n.t("fee.age.max") }
   let(:max_rating)        { I18n.t("fee.rating.max") }
@@ -18,7 +17,6 @@ describe Fee::Entry do
   let(:rollover)          { I18n.t("fee.rollover") }
   let(:sale_end)          { I18n.t("fee.sale_end") }
   let(:sale_start)        { I18n.t("fee.sale_start") }
-  let(:start_date)        { I18n.t("fee.start") }
 
   let(:new_user_input)    { "Add User Input" }
   let(:user_input_type)   { "Type" }
@@ -58,8 +56,6 @@ describe Fee::Entry do
       visit new_admin_fee_path(type: "Fee::Entry", event_id: event.id)
       fill_in fee_name, with: "Bunratty Masters"
       fill_in amount, with: "50"
-      fill_in start_date, with: next_year.to_s
-      fill_in end_date, with: next_year.days_since(2).to_s
       fill_in sale_start, with: last_week.to_s
       fill_in sale_end, with: next_year.to_s
       check active
@@ -89,23 +85,14 @@ describe Fee::Entry do
     end
 
     it "duplicate" do
-      fee = create(:entry_fee)
-
       visit new_admin_fee_path(type: "Fee::Entry", event_id: event.id)
       fill_in fee_name, with: fee.name
       fill_in amount, with: fee.amount.to_s
-      fill_in start_date, with: fee.start_date.to_s
-      fill_in end_date, with: fee.end_date.to_s
-      fill_in sale_start, with: fee.sale_start.to_s
-      fill_in sale_end, with: fee.sale_end.to_s
       click_button save
 
       expect(page).to have_css(failure, text: "duplicate")
 
-      fill_in start_date, with: fee.start_date.years_since(1).to_s
-      fill_in end_date, with: fee.end_date.years_since(1).to_s
-      fill_in sale_start, with: fee.sale_start.years_since(1).to_s
-      fill_in sale_end, with: fee.sale_end.years_since(1).to_s
+      fill_in fee_name, with: "Bunratty Challengers"
       click_button save
 
       expect(page).to have_css(success, text: "created")
@@ -135,13 +122,12 @@ describe Fee::Entry do
     end
 
     it "discount, rating and age" do
+      event.update!(start_date: late_next_year, end_date: late_next_year.days_since(5))
       visit new_admin_fee_path(type: "Fee::Entry", event_id: event.id)
       fill_in fee_name, with: "Bangor U12"
       fill_in amount, with: "35"
       fill_in discounted_amount, with: "30"
       fill_in discount_deadline, with: late_next_year.days_ago(10).to_s
-      fill_in start_date, with: late_next_year.to_s
-      fill_in end_date, with: late_next_year.days_since(5).to_s
       fill_in sale_start, with: last_week
       fill_in sale_end, with: late_next_year.days_ago(1)
       fill_in min_rating, with: "1500"
@@ -200,8 +186,6 @@ describe Fee::Entry do
       visit new_admin_fee_path(type: "Fee::Entry", event_id: event.id)
       fill_in fee_name, with: "Leinster U15"
       fill_in amount, with: "30"
-      fill_in start_date, with: next_year.to_s
-      fill_in end_date, with: next_year.days_since(2).to_s
       fill_in min_age, with: "14"
       fill_in max_age, with: "15"
       click_button save
@@ -224,8 +208,6 @@ describe Fee::Entry do
       visit new_admin_fee_path(type: "Fee::Entry", event_id: event.id)
       fill_in fee_name, with: "Bunratty Challengers"
       fill_in amount, with: "30"
-      fill_in start_date, with: next_year.to_s
-      fill_in end_date, with: next_year.days_since(2).to_s
       fill_in min_rating, with: "2000"
       fill_in max_rating, with: "1000"
       click_button save
@@ -248,6 +230,21 @@ describe Fee::Entry do
 
   context "edit" do
     let(:fee) { create(:entry_fee, name: "Bunratty Masters") }
+
+    it "can change and clear the fee's event sections" do
+      event = create(:event, sections: "Masters, Major")
+      entry = create(:entry_fee, event: event, sections: "Masters")
+      visit edit_admin_fee_path(entry)
+      uncheck "Masters"
+      check "Major"
+      click_button save
+      expect(entry.reload.section_names).to eq ["Major"]
+
+      visit edit_admin_fee_path(entry)
+      uncheck "Major"
+      click_button save
+      expect(entry.reload.section_names).to be_empty
+    end
 
     it "amount" do
       visit admin_fee_path(fee)

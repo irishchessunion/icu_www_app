@@ -3,6 +3,18 @@ require 'rails_helper'
 describe Fee do
   include_context "features"
 
+  it "links each fee's item count to its items, including zero counts" do
+    login "treasurer"
+    fee = create(:entry_fee)
+    create_list(:entry_item, 2, fee: fee)
+    empty_fee = create(:subscription_fee)
+
+    visit admin_fees_path
+    expect(page).to have_link("0 items", href: admin_items_path(fee_id: empty_fee.id, status: ""))
+    click_link "2 items", href: admin_items_path(fee_id: fee.id, status: "")
+    expect(page).to have_css("td", text: fee.description, count: 2)
+  end
+
   context "authorization" do
     let(:fee)    { create(:subscription_fee) }
     let(:level1) { %w[admin treasurer] }

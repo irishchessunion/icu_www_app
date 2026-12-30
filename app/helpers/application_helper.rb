@@ -69,6 +69,21 @@ module ApplicationHelper
     end
   end
 
+  def text_field_options(locals, addon_ids)
+    options = {
+      class: ["form-control", locals[:klass]],
+      type: locals.fetch(:type, "text"),
+      placeholder: locals[:placeholder],
+      disabled: locals.fetch(:disabled, false)
+    }
+    if locals[:precision]
+      value = locals[:object].read_attribute_before_type_cast(locals[:param])
+      options[:value] = number_with_precision(value, precision: locals[:precision])
+    end
+    options["aria-describedby"] = addon_ids.join(" ") if addon_ids.any?
+    options
+  end
+
   def simple_url(url)
     return unless url
     simple = url.dup

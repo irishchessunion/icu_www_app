@@ -43,8 +43,12 @@ class PaymentsController < ApplicationController
     load_cart
     if @cart && !@cart.items.empty?
       @cart.purchase(params, current_user)
-      complete_cart(@cart.id) if @cart.paid?
-      redirect_to confirm_path
+      if @cart.paid?
+        complete_cart(@cart.id)
+        redirect_to confirm_path
+      else
+        redirect_to cart_path, alert: @cart.last_payment_error_message
+      end
     else
       if request.xhr?
         render nothing: true

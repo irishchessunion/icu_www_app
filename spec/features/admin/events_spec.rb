@@ -348,6 +348,26 @@ describe Event do
       end
     end
 
+    it "lets admins view events with deleted owners" do
+      organiser1.destroy!
+      login admin_user
+      visit admin_events_path
+
+      expect(page).to have_css("td", exact_text: I18n.t("unknown"), count: 2)
+      expect(page).to have_css("td", exact_text: organiser2.name, count: 2)
+
+      click_link upcoming_event1.name
+      expect(page).to have_css("li", text: I18n.t("unknown"))
+    end
+
+    it "shows Unknown when the owner's player is missing" do
+      organiser1.player.destroy!
+      login admin_user
+      visit admin_events_path
+
+      expect(page).to have_css("td", exact_text: I18n.t("unknown"), count: 2)
+    end
+
     context "admin view" do
       before do
         login admin_user
@@ -459,6 +479,31 @@ describe Event do
 
     names = all("#latest-entries .list-group-item > div:first-child").map { |details| details.text.lines.first.strip }
     expect(names).to eq [entries.first, undated_entry, *entries[1, 6]].map { |entry| entry.player.name }
+  end
+
+  it "preserves a deleted owner's ID on edit" do
+    event = create(:event)
+    owner = event.user
+    owner.destroy!
+    login "admin"
+    visit edit_admin_event_path(event)
+
+    expect(page).to have_select(I18n.t("event.user"), selected: I18n.t("unknown"))
+    fill_in location, with: "Dublin"
+    click_button save
+    expect(event.reload).to have_attributes(location: "Dublin", user_id: owner.id)
+  end
+
+  it "prompts for an owner when none is set" do
+    event = create(:event)
+    event.update_column(:user_id, nil)
+    admin = login "admin"
+    visit edit_admin_event_path(event)
+
+    expect(page).to have_select(I18n.t("event.user"), selected: I18n.t("event.admin.select_user"))
+    select admin.name, from: I18n.t("event.user")
+    click_button save
+    expect(event.reload.user).to eq admin
   end
 
   context "edit a event thats ended" do

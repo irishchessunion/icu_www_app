@@ -17,7 +17,7 @@ class Item::Entry < Item
   end
   
   def season
-    Season.new(start_date || created_at.to_date)
+    Season.new(fee&.start_date || start_date || created_at.to_date)
   end
 
   # @return [Array<String>] The sections this entry can be moved to: all of the event's sections, not just its fee's.
