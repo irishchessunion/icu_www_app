@@ -25,7 +25,8 @@ en:
       current: Current cart
       empty: Your cart is empty
       items: Purchases
-      total: Total cost
+      subtotal: Subtotal
+      total: Total
     payment:
       confirmation_email: Confirmation email
       completed: Payment completed

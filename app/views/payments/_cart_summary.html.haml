@@ -22,14 +22,19 @@
             %tbody
               - cart.items.each do |item|
                 %tr
-                  %td= render "item_description", item: item, all_notes: all_notes
+                  %td
+                    .inline-flex.flex-wrap
+                      %span= render "item_description", item: item, all_notes: all_notes
+                      - if item.refunded?
+                        %span.label.panel-pastel-primary= t("shop.payment.status.refunded")
                   %td= item.player_name
                   %td.text-right= euros(item.cost)
                   %td.col-sm-1.hidden-sm
-              %tr
-                %th{colspan: 2}= t("shop.cart.total")
-                %th.text-right= euros(cart.total_cost)
-                %th.col-sm-1.hidden-sm
+              - cart_summary_totals(cart).each do |label, amount|
+                %tr
+                  %th{colspan: 2}= label
+                  %th.text-right= euros(amount)
+                  %th.col-sm-1.hidden-sm
         - if all_notes.any?
           .panel-body.small
             %ul.list-unstyled.no-margin
