@@ -19,6 +19,18 @@ module PaymentsHelper
     options_for_select(years)
   end
 
+  def cart_summary_totals(cart)
+    subtotal = cart.original_total || cart.total_cost
+    total = cart.total || subtotal
+
+    rows = []
+    if total < subtotal
+      rows << [t("shop.cart.subtotal"), subtotal]
+      rows << [t("shop.payment.refund"), total - subtotal]
+    end
+    rows << [t("shop.cart.total"), total]
+  end
+
   # @param item [Item]
   def description_in_cart(item)
     if item.section.present?

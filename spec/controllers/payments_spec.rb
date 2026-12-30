@@ -174,6 +174,58 @@ describe PaymentsController do
     end
   end
 
+  context "completed payments" do
+    render_views
+
+    let(:user) { create(:user) }
+    let(:paid) { { user: user, status: "paid", payment_method: "stripe", payment_completed: "2023-12-31 23:59:59" } }
+
+    it "shows the user's paid online and free checkouts by completion year, newest first" do
+      session[:user_id] = user.id
+      older = create(:cart, **paid)
+      latest = create(:cart, **paid, payment_completed: "2025-02-01")
+      free = create(:cart, **paid, payment_method: "free", payment_completed: "2025-01-01")
+      create(:cart, **paid, user: create(:user))
+      create(:cart, **paid, status: "unpaid")
+      create(:cart, **paid, payment_method: "cash", payment_completed: "2024-01-01")
+      create(:cart, **paid, payment_method: "cheque")
+
+      get :completed
+      expect(response.parsed_body.css("main nav a[href]").map(&:text)).to eq %w[2025 2023]
+      expect(assigns(:completed_carts)).to eq [latest, free]
+
+      get :completed, params: { year: "2023" }
+      expect(response.parsed_body.css('main nav a[aria-current="page"]').map(&:text)).to eq ["2023"]
+      expect(assigns(:completed_carts)).to eq [older]
+    end
+
+    it "shows partial and full refunds" do
+      session[:user_id] = user.id
+      cart = create(:cart, **paid, original_total: 55, total: 55)
+      subscription = create(:paid_subscription_item, cart: cart, cost: 35)
+      entry = create(:paid_entry_item, cart: cart, cost: 20)
+
+      cart.refund([entry.id], user)
+      get :completed
+      expect(response.parsed_body.css("main nav a[href]").map(&:text)).to eq ["2023"]
+      summary = response.parsed_body.at_css("main tbody")
+      items = summary.css("td:first-child").map { |cell| cell.text.squish }
+      expect(items).to contain_exactly(subscription.description, "#{entry.description} Refunded")
+      expect(summary.text.squish).to include("Subtotal €55.00", "Refund -€20.00", "Total €35.00")
+
+      cart.refund([subscription.id], user)
+      get :completed
+      expect(response.parsed_body.at_css("main tbody").text.squish).to include("Refund -€55.00", "Total €0.00")
+    end
+
+    it "shows guests their session payments without a year menu" do
+      cart = create(:cart, status: "paid", payment_method: "stripe", payment_completed: 1.year.ago)
+      get :completed, session: { completed_carts: [cart.id] }
+      expect(assigns(:completed_carts)).to eq [cart]
+      expect(response.parsed_body.at_css(".sub-panel-bar")).to be_nil
+    end
+  end
+
   context "a payment that fails our checks, after an earlier completed payment" do
     it "goes back to the cart with an error instead of confirming the earlier payment" do
       earlier = create(:cart, status: "paid", payment_method: "stripe", payment_completed: Time.now)
