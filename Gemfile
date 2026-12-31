@@ -44,7 +44,7 @@ gem 'terrapin'
 gem 'flag_shih_tzu' # Used to implement bitfields in ActiveRecord models
 
 gem "caxlsx"
-gem "rubyzip", "~> 3.7" # Used by caxlsx for xlsx export
+gem "rubyzip", "~> 3.9" # Used by caxlsx for xlsx export
 gem "mail"
 
 group :development do
