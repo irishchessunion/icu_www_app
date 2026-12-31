@@ -98,6 +98,19 @@ describe Cart do
         expect(cart.reload).to be_refunded
         expect(item.reload).to be_refunded
       end
+
+      it "uses the cart's latest total if another request has just refunded part of it" do
+        other_item = create(:paid_subscription_item, fee: fee, cart: cart)
+        cart.update!(total: fee.amount * 2, original_total: fee.amount * 2)
+        stale_cart = Cart.find(cart.id)
+        cart.refund([item.id], user)
+
+        refund = stale_cart.refund([other_item.id], user)
+
+        expect(refund.error).to be_nil
+        expect(cart.reload).to be_refunded
+        expect(cart.total).to eq 0
+      end
     end
 
     context "a cart paid for with the current Stripe account" do
@@ -115,6 +128,21 @@ describe Cart do
         expect(refund.automatic).to be true
         expect(cart.reload).to be_refunded
         expect(item.reload).to be_refunded
+      end
+
+      it "changes nothing if Stripe's refund fails" do
+        free_item = create(:paid_subscription_item, fee: fee, cart: cart, cost: 0)
+        allow(Stripe::PaymentIntent).to receive(:retrieve).and_return(intent)
+        allow(Stripe::Charge).to receive(:retrieve).and_return(double(amount_refunded: 0))
+        allow(Stripe::Refund).to receive(:create).and_return(double(status: "failed"))
+
+        refund = cart.refund([item.id, free_item.id], user)
+
+        expect(refund).to be_persisted
+        expect(refund.error).to eq "Stripe refund transaction failed"
+        expect(cart.reload).to be_paid
+        expect(cart.total).to eq fee.amount
+        expect([item.reload, free_item.reload]).to all(be_paid)
       end
     end
   end

@@ -28,6 +28,9 @@ IcuWwwApp::Application.configure do
   # Disable request forgery protection in test environment.
   config.action_controller.allow_forgery_protection = false
 
+  # Specs check the database after the browser changes it, so they must not run inside the query cache.
+  config.active_support.executor_around_test_case = false
+
   # Tell Action Mailer not to deliver emails to the real world.
   # The :test delivery method accumulates sent emails in the
   # ActionMailer::Base.deliveries array.

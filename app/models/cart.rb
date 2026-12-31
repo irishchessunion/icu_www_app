@@ -140,48 +140,46 @@ class Cart < ApplicationRecord
   end
 
   def refund(item_ids, user)
-    automatic = refundable?
-    refund = Refund.new(user: user, cart: self, automatic: automatic)
-    intent = nil
-    charge = nil
-    is_old_charge = payment_ref&.start_with?("ch_") && automatic
-    is_pi = payment_ref&.start_with?("pi_") && automatic
-    intent = Stripe::PaymentIntent.retrieve(payment_ref) if is_pi # new object
-    charge = Stripe::Charge.retrieve(payment_ref) if is_old_charge # old object
-    
-    free_items = items.where(id: item_ids).where(cost: 0)
-    non_free_items_ids = items.where(id: item_ids).where.not(cost: 0).ids
-    
-    if non_free_items_ids.size > 0
-      amount = refund_amount(non_free_items_ids, is_pi ? intent : charge, is_old_charge)
-      refund.amount = amount
+    refund = Refund.new(user: user, cart: self)
+    # Locked, so that two requests at once can't both refund the same items. Any error leaves the cart and items unchanged.
+    with_lock do
+      refund.automatic = refundable?
+      intent = nil
+      charge = nil
+      is_old_charge = payment_ref&.start_with?("ch_") && refund.automatic
+      is_pi = payment_ref&.start_with?("pi_") && refund.automatic
+      intent = Stripe::PaymentIntent.retrieve(payment_ref) if is_pi # new object
+      charge = Stripe::Charge.retrieve(payment_ref) if is_old_charge # old object
 
-      # new refund method
-      stripe_refund_object = Stripe::Refund.create({payment_intent: intent.id, amount: cents(amount)}) if is_pi
+      free_items = items.where(id: item_ids).where(cost: 0)
+      non_free_items_ids = items.where(id: item_ids).where.not(cost: 0).ids
 
-      # old refund method
-      stripe_refund_object = Stripe::Refund.create({charge: charge.id, amount: cents(amount)}) if is_old_charge
+      if non_free_items_ids.size > 0
+        amount = refund_amount(non_free_items_ids, is_pi ? intent : charge, is_old_charge)
+        refund.amount = amount
 
-      if (is_pi or is_old_charge) and stripe_refund_object.status == "failed"
-        # catch refund failure
-        refund.error = "Stripe refund transaction failed"
-      else
+        # new refund method
+        stripe_refund_object = Stripe::Refund.create({payment_intent: intent.id, amount: cents(amount)}) if is_pi
+
+        # old refund method
+        stripe_refund_object = Stripe::Refund.create({charge: charge.id, amount: cents(amount)}) if is_old_charge
+
+        raise "Stripe refund transaction failed" if stripe_refund_object&.status == "failed"
+
         items.each do |item|
-            if non_free_items_ids.include?(item.id)
-                item.refund
-            end
+          item.refund if non_free_items_ids.include?(item.id)
         end
         self.total -= refund.amount
       end
+
+      free_items.each do |item|
+        item.refund
+      end
+
+      self.status = all_items_refunded? ? "refunded" : "part_refunded"
+
+      save!
     end
-    
-    free_items.each do |item|
-      item.refund
-    end
-    
-    self.status = all_items_refunded? ? "refunded" : "part_refunded"
-    
-    save!
     refund
   rescue => e
     refund.error = e.message
